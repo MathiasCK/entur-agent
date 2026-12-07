@@ -1,5 +1,5 @@
 // The single GraphQL config for the monorepo — lives at the root (not inside
-// packages/entur) so it's discoverable from everywhere:
+// packages/client) so it's discoverable from everywhere:
 //   - The VS Code GraphQL extension walks UP from whichever file is open, so
 //     the config must sit in an ancestor directory of every file that writes
 //     a query.
@@ -33,14 +33,14 @@ export default {
 			},
 		},
 	],
-	documents: ["packages/entur/src/**/*.ts", "!packages/entur/src/gql/**"],
+	documents: ["packages/client/src/**/*.ts", "!packages/client/src/gql/**"],
 	extensions: {
 		codegen: {
 			ignoreNoDocuments: true,
 			generates: {
 				// documentMode "string" emits TypedDocumentString, so a query goes
 				// straight into a fetch body without graphql's print().
-				"packages/entur/src/gql/": {
+				"packages/client/src/gql/": {
 					preset: "client",
 					presetConfig: { fragmentMasking: false },
 					config: { documentMode: "string", scalars: SCALARS },

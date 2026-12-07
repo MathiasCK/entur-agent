@@ -1,5 +1,5 @@
 {
-	"name": "@entur-agent/entur",
+	"name": "@entur-agent/client",
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
