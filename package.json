@@ -2,7 +2,7 @@
 	"name": "entur-agent",
 	"version": "1.0.0",
 	"private": true,
-	"description": "Agentic travel assistant for Norwegian rail \u2014 LLM tool-calling against Entur's open API, with an MCP server and retrieval over passenger-rights documents.",
+	"description": "Agentic travel assistant for Norwegian rail — LLM tool-calling against Entur's open API, with an MCP server and retrieval over passenger-rights documents.",
 	"author": "Mathias Kolberg",
 	"license": "MIT",
 	"packageManager": "bun@1.2.16",
@@ -24,7 +24,7 @@
 		"@biomejs/biome": "2.6.9",
 		"@graphql-codegen/cli": "^8.0.0",
 		"@graphql-codegen/client-preset": "^7.0.1",
-		"graphql": "^17.1.0",
+		"graphql": "16.15.0",
 		"turbo": "2.11.13",
 		"typescript": "6.0.3"
 	}

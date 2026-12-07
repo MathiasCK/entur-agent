@@ -2,7 +2,8 @@ export type EnturErrorKind =
 	| "http"
 	| "network"
 	| "timeout"
-	| "invalid-response";
+	| "invalid-response"
+	| "graphql";
 
 export class EnturError extends Error {
 	readonly kind: EnturErrorKind;

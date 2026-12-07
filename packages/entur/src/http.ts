@@ -2,8 +2,11 @@ import { tryCatch } from "@mckio/utils";
 import type { ZodType } from "zod";
 import z from "zod";
 import { EnturError } from "./errors";
+import type { TypedDocumentString } from "./gql/graphql";
 
 const BASE_URL = "https://api.entur.io";
+
+const GRAPHQL_PATH = "/journey-planner/v3/graphql";
 
 const getEtClientName = () =>
 	process.env.ET_CLIENT_NAME ?? "mathiasck-entur-agent";
@@ -22,36 +25,22 @@ const parseRetryAfter = (header: string | null) => {
 	return Number.isNaN(seconds) ? undefined : seconds;
 };
 
-export const enturFetch = async <Schema extends ZodType>(
-	path: string,
-	schema: Schema,
-	options?: {
-		searchParams?: Record<string, string | number | string[] | undefined>;
-		timeoutMs?: number;
-	},
-): Promise<z.infer<Schema>> => {
-	const url = new URL(path, BASE_URL);
-
-	for (const [key, value] of Object.entries(options?.searchParams ?? {})) {
-		if (value === undefined) continue;
-
-		if (Array.isArray(value)) {
-			url.searchParams.append(key, value.join(", "));
-			continue;
-		}
-
-		url.searchParams.append(key, String(value));
-	}
-
-	const timeoutMs = options?.timeoutMs ?? 10_000;
+const enturRequest = async (
+	url: string | URL,
+	init?: Omit<RequestInit, "signal">,
+	timeoutMs?: number,
+): Promise<unknown> => {
+	const { headers, ...rest } = init ?? {};
 
 	const [response, error] = await tryCatch(
 		fetch(url, {
 			headers: {
 				"ET-Client-Name": getEtClientName(),
 				Accept: "application/json",
+				...headers,
 			},
-			signal: AbortSignal.timeout(timeoutMs),
+			signal: AbortSignal.timeout(timeoutMs ?? 10_000),
+			...rest,
 		}),
 	);
 
@@ -59,14 +48,14 @@ export const enturFetch = async <Schema extends ZodType>(
 		if (error instanceof Error && error.name === "TimeoutError") {
 			throw new EnturError(
 				"timeout",
-				`Entur request to ${url.pathname} timed out after ${timeoutMs}ms`,
+				`Entur request to ${url} timed out after ${timeoutMs}ms`,
 				{ cause: error },
 			);
 		}
 
 		throw new EnturError(
 			"network",
-			`Entur request to ${url.pathname} failed before a response was received`,
+			`Entur request to ${url} failed before a response was received`,
 			{ cause: error },
 		);
 	}
@@ -92,7 +81,7 @@ export const enturFetch = async <Schema extends ZodType>(
 
 		throw new EnturError(
 			"http",
-			`Entur responded ${response.status} ${response.statusText} for ${url.pathname}${suffix}`,
+			`Entur responded ${response.status} ${response.statusText} for ${url}${suffix}`,
 			{
 				status: response.status,
 			},
@@ -104,15 +93,92 @@ export const enturFetch = async <Schema extends ZodType>(
 	if (bodyError) {
 		throw new EnturError(
 			"invalid-response",
-			`Entur returned a body that is not valid JSON for ${url.pathname}`,
+			`Entur returned a body that is not valid JSON for ${url}`,
 			{ cause: bodyError },
 		);
 	}
 
-	const result = schema.safeParse(body);
+	return body;
+};
 
-	if (!result.success) {
-		throw new EnturError("invalid-response", z.prettifyError(result.error));
+export const enturFetch = async <Schema extends ZodType>(
+	path: string,
+	schema: Schema,
+	options?: {
+		searchParams?: Record<string, string | number | string[] | undefined>;
+		timeoutMs?: number;
+	},
+): Promise<z.infer<Schema>> => {
+	const url = new URL(path, BASE_URL);
+
+	for (const [key, value] of Object.entries(options?.searchParams ?? {})) {
+		if (value === undefined) continue;
+
+		if (Array.isArray(value)) {
+			url.searchParams.append(key, value.join(", "));
+			continue;
+		}
+
+		url.searchParams.append(key, String(value));
+	}
+
+	const body = await enturRequest(url, {}, options?.timeoutMs);
+
+	const { error, success, data } = schema.safeParse(body);
+
+	if (!success) {
+		throw new EnturError("invalid-response", z.prettifyError(error));
+	}
+
+	return data;
+};
+
+const envelopeSchema = z.object({
+	data: z.unknown(),
+	errors: z.array(z.object({ message: z.string() })).optional(),
+});
+
+export const enturGraphql = async <Result, Variables, Schema extends ZodType>(
+	document: TypedDocumentString<Result, Variables>,
+	variables: Variables,
+	schema: Schema,
+	options?: { timeoutMs?: number },
+): Promise<z.infer<Schema>> => {
+	const response = await enturRequest(
+		`${BASE_URL}${GRAPHQL_PATH}`,
+		{
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({ query: document.toString(), variables }),
+		},
+		options?.timeoutMs,
+	);
+
+	const parsedEnvelope = envelopeSchema.safeParse(response);
+
+	if (parsedEnvelope.error) {
+		throw new EnturError(
+			"invalid-response",
+			`Entur returned JSON that is not a GraphQL response for ${GRAPHQL_PATH}`,
+		);
+	}
+
+	if (parsedEnvelope.data.errors && parsedEnvelope.data.errors.length > 0) {
+		throw new EnturError(
+			"graphql",
+			parsedEnvelope.data.errors.map((e) => e.message).join("; "),
+		);
+	}
+
+	const result = schema.safeParse(parsedEnvelope.data.data);
+
+	if (result.error) {
+		throw new EnturError(
+			"invalid-response",
+			`Entur returned data that does not match the expected shape for ${GRAPHQL_PATH}:\n${z.prettifyError(result.error)}`,
+		);
 	}
 
 	return result.data;
