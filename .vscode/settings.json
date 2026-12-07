@@ -1,0 +1,61 @@
+{
+	"editor.formatOnSave": true,
+	"editor.codeActionsOnSave": {
+		"source.addMissingImports.ts": "explicit",
+		"source.removeUnusedImports": "explicit",
+		"source.fixAll.biome": "explicit"
+	},
+	"[typescript]": {
+		"editor.defaultFormatter": "biomejs.biome"
+	},
+	"[typescriptreact]": {
+		"editor.defaultFormatter": "biomejs.biome"
+	},
+	"[javascript]": {
+		"editor.defaultFormatter": "biomejs.biome"
+	},
+	"[javascriptreact]": {
+		"editor.defaultFormatter": "biomejs.biome"
+	},
+	"[json]": {
+		"editor.defaultFormatter": "biomejs.biome"
+	},
+	"[jsonc]": {
+		"editor.defaultFormatter": "biomejs.biome"
+	},
+	"[css]": {
+		"editor.defaultFormatter": "biomejs.biome"
+	},
+	"cssPeek.peekFromLanguages": [
+		"html",
+		"md",
+		"javascript",
+		"javascriptreact",
+		"typescript",
+		"typescriptreact"
+	],
+	"cssPeek.peekToExclude": [
+		"**/node_modules/**",
+		"**/.git/**",
+		"**/dist/**",
+		"**/.next/**",
+		"**/out/**",
+		"**/coverage/**"
+	],
+	"typescript.tsdk": "node_modules/typescript/lib",
+	"typescript.enablePromptUseWorkspaceTsdk": true,
+	"typescript.preferences.importModuleSpecifier": "non-relative",
+	"javascript.preferences.importModuleSpecifier": "non-relative",
+	"files.exclude": {
+		"**/.turbo": true
+	},
+	"search.exclude": {
+		"**/bun.lock": true,
+		"**/.next": true,
+		"**/dist": true
+	},
+	"files.watcherExclude": {
+		"**/.next/**": true,
+		"**/.turbo/**": true
+	}
+}

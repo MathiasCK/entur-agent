@@ -1,0 +1,19 @@
+{
+	"recommendations": [
+		"biomejs.biome",
+		"csstools.postcss",
+		"pranaygp.vscode-css-peek",
+		"oven.bun-vscode",
+		"Vercel.turbo-vsc",
+		"mikestead.dotenv",
+		"yoavbls.pretty-ts-errors",
+		"usernamehw.errorlens",
+		"eamodio.gitlens",
+		"github.vscode-pull-request-github",
+		"anthropic.claude-code"
+	],
+	"unwantedRecommendations": [
+		"esbenp.prettier-vscode",
+		"dbaeumer.vscode-eslint"
+	]
+}

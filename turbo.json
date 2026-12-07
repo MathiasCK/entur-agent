@@ -1,0 +1,30 @@
+{
+	"$schema": "https://turborepo.com/schema.json",
+	"ui": "tui",
+	"globalEnv": ["ET_CLIENT_NAME"],
+	"tasks": {
+		"build": {
+			"dependsOn": ["^build"],
+			"outputs": [".next/**", "!.next/cache/**", "dist/**"],
+			"env": ["ANTHROPIC_API_KEY", "SKIP_ENV_VALIDATION"]
+		},
+		"dev": {
+			"cache": false,
+			"persistent": true,
+			"env": ["ANTHROPIC_API_KEY", "SKIP_ENV_VALIDATION"]
+		},
+		"start": {
+			"dependsOn": ["build"],
+			"cache": false,
+			"persistent": true,
+			"env": ["ANTHROPIC_API_KEY", "SKIP_ENV_VALIDATION"]
+		},
+		"typecheck": {
+			"dependsOn": ["^build"]
+		},
+		"test": {
+			"dependsOn": ["^build"],
+			"outputs": []
+		}
+	}
+}

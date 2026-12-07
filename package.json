@@ -1,0 +1,27 @@
+{
+	"name": "entur-agent",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Agentic travel assistant for Norwegian rail — LLM tool-calling against Entur's open API, with an MCP server and retrieval over passenger-rights documents.",
+	"author": "Mathias Kolberg",
+	"license": "MIT",
+	"packageManager": "bun@1.2.16",
+	"workspaces": [
+		"apps/*",
+		"packages/*"
+	],
+	"scripts": {
+		"dev": "turbo run dev",
+		"build": "turbo run build",
+		"start": "turbo run start",
+		"lint": "biome check .",
+		"format": "biome check --write .",
+		"typecheck": "turbo run typecheck",
+		"test": "turbo run test"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.9",
+		"turbo": "2.11.13",
+		"typescript": "6.0.3"
+	}
+}

@@ -1,0 +1,35 @@
+.DS_Store
+
+# Local Claude context (job-application framing, see CLAUDE.md)
+CLAUDE.md
+
+# Node modules (all folders and subfolders)
+**/node_modules/
+
+# Turborepo cache (all folders and subfolders)
+**/.turbo
+
+# Next.js
+**/.next/
+**/out/
+
+# Build output
+**/dist/
+
+# TypeScript incremental build info
+**/*.tsbuildinfo
+next-env.d.ts
+
+# Environment variables (all folders and subfolders)
+**/.env
+**/.env.local
+**/.env.*.local
+
+# Local vector store / SQLite
+**/*.sqlite
+**/*.sqlite-journal
+
+# Vercel
+.vercel
+
+.claude/settings.local.json
