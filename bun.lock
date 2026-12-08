@@ -33,6 +33,7 @@
       "dependencies": {
         "@cfworker/json-schema": "^4.1.1",
         "@entur-agent/client": "workspace:*",
+        "@mckio/utils": "^0.4.0",
         "@modelcontextprotocol/sdk": "1.32.2",
         "zod": "4.1.12",
       },
