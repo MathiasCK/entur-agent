@@ -1,23 +1,35 @@
 {
 	"$schema": "https://turborepo.com/schema.json",
 	"ui": "tui",
-	"globalEnv": ["ET_CLIENT_NAME"],
+	"globalEnv": ["ET_CLIENT_NAME", "LOG_LEVEL"],
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
 			"outputs": [".next/**", "!.next/cache/**", "dist/**"],
-			"env": ["GOOGLE_GENERATIVE_AI_API_KEY"]
+			"env": [
+				"GOOGLE_GENERATIVE_AI_API_KEY",
+				"LOG_LEVEL",
+				"SKIP_ENV_VALIDATION"
+			]
 		},
 		"dev": {
 			"cache": false,
 			"persistent": true,
-			"env": ["GOOGLE_GENERATIVE_AI_API_KEY"]
+			"env": [
+				"GOOGLE_GENERATIVE_AI_API_KEY",
+				"LOG_LEVEL",
+				"SKIP_ENV_VALIDATION"
+			]
 		},
 		"start": {
 			"dependsOn": ["build"],
 			"cache": false,
 			"persistent": true,
-			"env": ["GOOGLE_GENERATIVE_AI_API_KEY"]
+			"env": [
+				"GOOGLE_GENERATIVE_AI_API_KEY",
+				"LOG_LEVEL",
+				"SKIP_ENV_VALIDATION"
+			]
 		},
 		"typecheck": {
 			"dependsOn": ["^build"]

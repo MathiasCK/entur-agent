@@ -5,9 +5,21 @@ import {
 	type TripPattern,
 } from "@entur-agent/client";
 import { tryCatch } from "@mckio/utils";
+import { createLogger } from "@mckio/utils/logger";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import z from "zod";
+
+// The stdio transport owns stdout — it is the JSON-RPC channel. The logger
+// writes info/debug with console.log, which would corrupt the protocol and
+// silently disconnect the client, so stdout is redirected to stderr before
+// anything can log.
+console.log = console.error;
+
+const logger = createLogger({
+	service: "entur-mcp",
+	level: process.env.LOG_LEVEL ?? "info",
+});
 
 const server = new McpServer({ name: "entur-agent", version: "0.1.0" });
 
@@ -66,11 +78,26 @@ server.registerTool(
 		},
 	},
 	async ({ limit, query }) => {
+		const startedAt = Date.now();
+		logger.info("Tool call started", { tool: "search_places", query, limit });
+
 		const [places, error] = await tryCatch(searchPlaces(query, { limit }));
 
 		if (error) {
+			logger.error("Tool call failed", {
+				tool: "search_places",
+				durationMs: Date.now() - startedAt,
+				error: error instanceof Error ? error.message : String(error),
+			});
+
 			return toErrorResult(error);
 		}
+
+		logger.info("Tool call finished", {
+			tool: "search_places",
+			durationMs: Date.now() - startedAt,
+			resultCount: places.length,
+		});
 
 		if (places.length === 0) {
 			return {
@@ -135,6 +162,15 @@ server.registerTool(
 		},
 	},
 	async ({ from, to, dateTime, numTripPatterns }) => {
+		const startedAt = Date.now();
+		logger.info("Tool call started", {
+			tool: "plan_trip",
+			from,
+			to,
+			dateTime,
+			numTripPatterns,
+		});
+
 		const [trips, error] = await tryCatch(
 			planTrip({
 				from,
@@ -145,8 +181,20 @@ server.registerTool(
 		);
 
 		if (error) {
+			logger.error("Tool call failed", {
+				tool: "plan_trip",
+				durationMs: Date.now() - startedAt,
+				error: error instanceof Error ? error.message : String(error),
+			});
+
 			return toErrorResult(error);
 		}
+
+		logger.info("Tool call finished", {
+			tool: "plan_trip",
+			durationMs: Date.now() - startedAt,
+			resultCount: trips.length,
+		});
 
 		if (trips.length === 0) {
 			return {
@@ -178,6 +226,8 @@ server.registerTool(
 		return { content: [{ type: "text" as const, text }] };
 	},
 );
+
+logger.info("MCP server ready", { transport: "stdio" });
 
 const transport = new StdioServerTransport();
 

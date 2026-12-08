@@ -121,6 +121,30 @@ claude mcp add entur-agent -- bun run $(pwd)/packages/mcp/src/index.ts
 
 Then ask in prose. The model chains the tools itself; no prompt engineering on your side.
 
+## 🔭 Observability
+
+Every workspace logs structured JSON through [`@mckio/utils`](https://www.npmjs.com/package/@mckio/utils)'s `createLogger`, tagged with a `service` field:
+
+```json
+{
+	"level": "info",
+	"message": "Tool call finished",
+	"time": "2026-12-08T09:10:51.409Z",
+	"tool": "search_places",
+	"durationMs": 157,
+	"resultCount": 2,
+	"service": "entur-mcp"
+}
+```
+
+| Service           | What it records                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `entur-client`    | Every Entur HTTP request — method, path, status, duration. Successes at `debug`, non-2xx at `warn`, network/timeout at `error`. |
+| `entur-mcp`       | Tool calls with arguments, duration and result count. **Written to stderr** — stdout is the JSON-RPC channel.                   |
+| `entur-agent-web` | One child logger per request (`requestId`), then each tool call and a final line with step count, duration and token usage.     |
+
+`LOG_LEVEL=debug` turns on the per-request Entur lines; everything that matters when something breaks is at `info` or above by default.
+
 ## 📚 Per-workspace docs
 
 |                                                          |                                                                                                                        |

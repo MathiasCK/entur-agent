@@ -3,6 +3,7 @@ import type { ZodType } from "zod";
 import z from "zod";
 import { EnturError } from "./errors";
 import type { TypedDocumentString } from "./gql/graphql";
+import { logger } from "./logger";
 
 const BASE_URL = "https://api.entur.io";
 
@@ -31,6 +32,9 @@ const enturRequest = async (
 	timeoutMs?: number,
 ): Promise<unknown> => {
 	const { headers, ...rest } = init ?? {};
+	const method = rest.method ?? "GET";
+	const path = url instanceof URL ? url.pathname : url;
+	const startedAt = Date.now();
 
 	const [response, error] = await tryCatch(
 		fetch(url, {
@@ -45,6 +49,18 @@ const enturRequest = async (
 	);
 
 	if (error) {
+		const durationMs = Date.now() - startedAt;
+
+		logger.error("Entur request failed before a response", {
+			method,
+			path,
+			durationMs,
+			reason:
+				error instanceof Error && error.name === "TimeoutError"
+					? "timeout"
+					: "network",
+		});
+
 		if (error instanceof Error && error.name === "TimeoutError") {
 			throw new EnturError(
 				"timeout",
@@ -61,6 +77,13 @@ const enturRequest = async (
 	}
 
 	if (!response.ok) {
+		logger.warn("Entur returned a non-2xx response", {
+			method,
+			path,
+			status: response.status,
+			durationMs: Date.now() - startedAt,
+		});
+
 		const body = await readErrorBody(response);
 		const suffix = body ? `: ${body}` : "";
 
@@ -87,6 +110,13 @@ const enturRequest = async (
 			},
 		);
 	}
+
+	logger.debug("Entur request completed", {
+		method,
+		path,
+		status: response.status,
+		durationMs: Date.now() - startedAt,
+	});
 
 	const [body, bodyError] = await tryCatch(response.json());
 

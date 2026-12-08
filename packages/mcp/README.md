@@ -61,8 +61,29 @@ in the message so the model can tell "retry later" from "the tool is broken".
 pointing at `search_places` rather than a bare "no journeys" — see [`@entur-agent/client`](../client)
 for why those two cases are indistinguishable at the API level.
 
-> ⚠️ **Never `console.log` here.** The stdio transport uses stdout for the JSON-RPC stream itself.
-> One stray log corrupts the protocol and the client silently disconnects. `console.error` is free.
+> ⚠️ **stdout belongs to the protocol.** The stdio transport uses stdout for the JSON-RPC stream
+> itself, and one stray `console.log` corrupts it — the client disconnects with no error. The
+> logger writes `info`/`debug` through `console.log`, so the entry point reassigns
+> `console.log = console.error` before anything can log. Everything lands on stderr, where it is
+> free.
+
+## 🔭 Logging
+
+Tool calls are logged with their arguments, duration and result count:
+
+```json
+{
+	"level": "info",
+	"message": "Tool call finished",
+	"tool": "search_places",
+	"durationMs": 157,
+	"resultCount": 2,
+	"service": "entur-mcp"
+}
+```
+
+On stderr, per the warning above. `LOG_LEVEL=debug` adds the underlying Entur HTTP lines from
+[`@entur-agent/client`](../client).
 
 ## 🔗 Relationship to `apps/web`
 

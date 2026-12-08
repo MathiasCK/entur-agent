@@ -80,6 +80,24 @@ what let the UI render a real tool trace, which is the whole point of the app.
 > but it's the first thing to trim if you move to a paid model — dropping `aimedStartTime`,
 > `distanceMeters` and `situations.description` from the tool output is the cheapest lever.
 
+## 🔭 Logging
+
+[`lib/logger.ts`](lib/logger.ts) wraps `createLogger` from `@mckio/utils/logger`. The route handler
+derives a child logger per request with a `requestId`, so every line from one conversation turn
+can be grepped together:
+
+```json
+{"level":"info","message":"Tool call finished","toolName":"searchPlaces","durationMs":157,"resultCount":5,"requestId":"…","service":"entur-agent-web"}
+{"level":"info","message":"Chat request finished","finishReason":"stop","steps":4,"durationMs":6211,"inputTokens":7312,"outputTokens":684,"totalTokens":7996,"requestId":"…","service":"entur-agent-web"}
+```
+
+This is why the route uses `agent.stream()` directly rather than `createAgentUIStreamResponse` —
+the latter is shorter, but exposes no hooks. `agent.stream()` gives `onToolExecutionStart`,
+`onToolExecutionEnd` (which carries `toolExecutionMs` for free) and `onFinish` with `totalUsage`.
+
+Token counts are the thing worth watching: they are what a quota or a bill is made of, and a tool
+that quietly returns 2 000 tokens per call shows up here long before it shows up as a problem.
+
 ## 🎨 UI
 
 shadcn/ui (`new-york`, `neutral`, CSS variables) on Tailwind v4 — no `tailwind.config.js`, the

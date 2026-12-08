@@ -69,6 +69,16 @@ asserting lat ≈ 59.9 and lon ≈ 10.75 purely to catch the swap.
 **`layers` is comma-separated, not repeated keys.** `?layers=a&layers=b` silently keeps one value —
 no error, just a missing result.
 
+## 🔭 Logging
+
+Every request through `enturRequest` is logged with method, path, status and duration. Successes
+are `debug` so the package is silent by default; non-2xx is `warn` and network/timeout is `error`,
+so failures surface without anyone opting in.
+
+```bash
+LOG_LEVEL=debug bun run test
+```
+
 ## 🔑 Authentication
 
 No API key. Entur requires an `ET-Client-Name` header on every request, `<company>-<application>`:
