@@ -21,7 +21,7 @@ apps/web/
 │   └── ui/                   # shadcn primitives (new-york, neutral)
 ├── lib/
 │   ├── entur-agent.ts        # ToolLoopAgent + the two tool definitions
-│   ├── env.ts                # zod over ANTHROPIC_API_KEY
+│   ├── env.ts                # zod over GOOGLE_GENERATIVE_AI_API_KEY
 │   └── utils.ts              # cn()
 ├── components.json           # shadcn config
 └── postcss.config.mjs
@@ -43,23 +43,30 @@ bun run typecheck
 
 ```bash
 # apps/web/.env.local
-ANTHROPIC_API_KEY=sk-ant-api03-...
+GOOGLE_GENERATIVE_AI_API_KEY=...
 ```
 
-From [console.anthropic.com](https://console.anthropic.com) → API keys. Needs prepaid credit; a
-Claude Pro/Max subscription does **not** include API access.
+From [aistudio.google.com](https://aistudio.google.com) → Get API key. The **free tier covers
+`gemini-3.8-flash`** and needs no payment card — which is why this app runs on Gemini rather than
+Claude.
 
-`@ai-sdk/anthropic` reads the variable itself — [`lib/env.ts`](lib/env.ts) exists so a missing key
-fails with *"ANTHROPIC_API_KEY: Required"* at startup instead of a 401 from Anthropic later.
+> ℹ️ On the free tier Google may use the content to improve its products. Everything here is public
+> timetable data and travel questions, so that's an easy trade; the paid tier turns it off.
+
+`@ai-sdk/google` reads the variable itself — [`lib/env.ts`](lib/env.ts) exists so a missing key
+fails with _"GOOGLE_GENERATIVE_AI_API_KEY: Required"_ at startup instead of a 401 later.
 
 `ET_CLIENT_NAME` is optional and defaults to `mathiasck-entur-agent`; see
 [`@entur-agent/client`](../../packages/client).
 
 ## 🤖 The agent
 
-[`lib/entur-agent.ts`](lib/entur-agent.ts) — a `ToolLoopAgent` on `claude-opus-5` at
-`effort: "low"`, with `stopWhen: isStepCount(5)`. Five steps is enough for the longest real chain:
-two `searchPlaces` calls, one `planTrip`, then the answer.
+[`lib/entur-agent.ts`](lib/entur-agent.ts) — a `ToolLoopAgent` on `gemini-3.8-flash` at
+`thinkingLevel: "low"`, with `stopWhen: isStepCount(5)`. Five steps is enough for the longest real
+chain: two `searchPlaces` calls, one `planTrip`, then the answer.
+
+The provider is a one-line swap — the tools, the loop and the UI are provider-agnostic. Moving to
+`@ai-sdk/anthropic` and `claude-opus-5` touches two lines in this file and one env var.
 
 The route handler is four lines: parse the body, hand it to `createAgentUIStreamResponse`. The SDK
 owns the loop.
@@ -69,9 +76,9 @@ Tools return **structured objects**, not formatted text — unlike
 what let the UI render a real tool trace, which is the whole point of the app.
 
 > 💰 That choice costs tokens. A `planTrip` result is ~1 950 tokens of JSON, and history is resent
-> every step, so one question lands around **$0.05** at Opus 5 rates. Slimming the tool output
-> (dropping `aimedStartTime`, `distanceMeters`, `situations.description`) is the cheapest lever if
-> that starts to matter.
+> every step, so a single question runs ~8 000 tokens across the loop. Free on Gemini's free tier,
+> but it's the first thing to trim if you move to a paid model — dropping `aimedStartTime`,
+> `distanceMeters` and `situations.description` from the tool output is the cheapest lever.
 
 ## 🎨 UI
 

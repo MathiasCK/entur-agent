@@ -17,7 +17,7 @@ A [Turborepo](https://turbo.build/repo) monorepo on [Bun](https://bun.sh/) works
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`packages/client`](packages/client) | `@entur-agent/client` — the Entur layer. `searchPlaces` (Geocoder v3, REST) and `planTrip` (JourneyPlanner v3, GraphQL), zod-validated, typed queries via codegen. No LLM anywhere. |
 | [`packages/mcp`](packages/mcp)       | `@entur-agent/mcp` — an MCP server exposing both as `search_places` and `plan_trip` over stdio.                                                                                     |
-| [`apps/web`](apps/web)               | `@entur-agent/web` — Next.js 16 chat app. Vercel AI SDK `ToolLoopAgent` on Claude Opus 5, streamed with `useChat`, tool trace rendered live.                                        |
+| [`apps/web`](apps/web)               | `@entur-agent/web` — Next.js 16 chat app. Vercel AI SDK `ToolLoopAgent` on Gemini 3.8 Flash, streamed with `useChat`, tool trace rendered live.                                     |
 
 ## 📁 Project Structure
 
@@ -60,7 +60,7 @@ entur-agent/
 - **Runtime / package manager**: [Bun](https://bun.sh/) ⚡
 - **Language**: TypeScript 💙 · [zod](https://zod.dev/) at every trust boundary
 - **Data**: [Entur](https://developer.entur.no) Geocoder v3 (REST) + JourneyPlanner v3 (GraphQL), typed with [graphql-codegen](https://the-guild.dev/graphql/codegen) `client-preset`
-- **Agent**: [Vercel AI SDK](https://ai-sdk.dev) v7 `ToolLoopAgent` · [Claude Opus 5](https://docs.anthropic.com) via `@ai-sdk/anthropic`
+- **Agent**: [Vercel AI SDK](https://ai-sdk.dev) v7 `ToolLoopAgent` · [Gemini 3.8 Flash](https://aistudio.google.com) via `@ai-sdk/google` (free tier)
 - **Protocol**: [Model Context Protocol](https://modelcontextprotocol.io) TypeScript SDK
 - **Web**: Next.js 16 (App Router) · React 19 · Tailwind v4 + [shadcn/ui](https://ui.shadcn.com)
 - **Error handling**: [`@mckio/utils`](https://www.npmjs.com/package/@mckio/utils) — tuple-style `tryCatch`
@@ -69,7 +69,7 @@ entur-agent/
 ## 📋 Prerequisites
 
 - [Bun](https://bun.sh/)
-- An [Anthropic API key](https://console.anthropic.com) — only for `apps/web`; the MCP server and the Entur package need none.
+- A [Google AI Studio API key](https://aistudio.google.com) — free tier, no payment card. Only needed for `apps/web`; the MCP server and the Entur package need none.
 
 ```bash
 bun install
@@ -96,10 +96,10 @@ bunx turbo run test --filter=@entur-agent/client
 
 ## 🔐 Environment
 
-|                     | Where                 | Required                                 |
-| ------------------- | --------------------- | ---------------------------------------- |
-| `ANTHROPIC_API_KEY` | `apps/web/.env.local` | Yes, for the web app                     |
-| `ET_CLIENT_NAME`    | anywhere              | No — defaults to `mathiasck-entur-agent` |
+|                                | Where                 | Required                                 |
+| ------------------------------ | --------------------- | ---------------------------------------- |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | `apps/web/.env.local` | Yes, for the web app                     |
+| `ET_CLIENT_NAME`               | anywhere              | No — defaults to `mathiasck-entur-agent` |
 
 Entur needs no API key, but it does require an `ET-Client-Name` header identifying the caller, and
 rate-limits clients that don't send one.
@@ -109,7 +109,7 @@ rate-limits clients that don't send one.
 **The chat app:**
 
 ```bash
-echo 'ANTHROPIC_API_KEY=sk-ant-api03-...' > apps/web/.env.local
+echo 'GOOGLE_GENERATIVE_AI_API_KEY=...' > apps/web/.env.local
 bun run dev
 ```
 

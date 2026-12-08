@@ -1,12 +1,12 @@
-import { anthropic } from "@ai-sdk/anthropic";
+import { google } from "@ai-sdk/google";
 import { planTrip, searchPlaces } from "@entur-agent/client";
 import { type InferAgentUIMessage, isStepCount, ToolLoopAgent, tool } from "ai";
 import z from "zod";
 
 export const agent = new ToolLoopAgent({
-	model: anthropic("claude-opus-5"),
+	model: google("gemini-3.8-flash"),
 	providerOptions: {
-		anthropic: { effort: "low" },
+		google: { thinkingConfig: { thinkingLevel: "low" } },
 	},
 	tools: {
 		searchPlaces: tool({

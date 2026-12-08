@@ -6,18 +6,18 @@
 		"build": {
 			"dependsOn": ["^build"],
 			"outputs": [".next/**", "!.next/cache/**", "dist/**"],
-			"env": ["ANTHROPIC_API_KEY", "SKIP_ENV_VALIDATION"]
+			"env": ["GOOGLE_GENERATIVE_AI_API_KEY"]
 		},
 		"dev": {
 			"cache": false,
 			"persistent": true,
-			"env": ["ANTHROPIC_API_KEY", "SKIP_ENV_VALIDATION"]
+			"env": ["GOOGLE_GENERATIVE_AI_API_KEY"]
 		},
 		"start": {
 			"dependsOn": ["build"],
 			"cache": false,
 			"persistent": true,
-			"env": ["ANTHROPIC_API_KEY", "SKIP_ENV_VALIDATION"]
+			"env": ["GOOGLE_GENERATIVE_AI_API_KEY"]
 		},
 		"typecheck": {
 			"dependsOn": ["^build"]
