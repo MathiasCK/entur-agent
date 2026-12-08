@@ -5,6 +5,8 @@ import z from "zod";
 
 export const agent = new ToolLoopAgent({
 	model: google("gemini-3.8-flash"),
+	maxRetries: 1,
+	timeout: 30_000,
 	providerOptions: {
 		google: { thinkingConfig: { thinkingLevel: "low" } },
 	},
