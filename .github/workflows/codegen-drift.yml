@@ -1,0 +1,39 @@
+name: Codegen drift
+
+# Entur can change its GraphQL schema under us. This re-runs codegen against
+# the live schema and fails if the committed output no longer matches, so the
+# generated types can't silently drift out of date.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Regenerate and diff
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      ET_CLIENT_NAME: mathiasck-entur-agent
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - name: Regenerate GraphQL types
+        run: bun run codegen
+
+      - name: Fail if the committed output is stale
+        run: |
+          if ! git diff --quiet -- packages/client/src/gql; then
+            echo "::error::Entur's schema changed — run 'bun run codegen' and commit the result."
+            git diff -- packages/client/src/gql
+            exit 1
+          fi
+          echo "Generated types are up to date."
