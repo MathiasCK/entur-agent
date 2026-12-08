@@ -11,21 +11,21 @@ export const agent = new ToolLoopAgent({
 	tools: {
 		searchPlaces: tool({
 			description:
-				"Slår opp norske holdeplasser på navn og returnerer NSR-id-er. " +
-				"Kall denne FØRST — planTrip tar id-er, ikke stedsnavn. " +
-				"Returnerer kun holdeplasser, ikke adresser eller butikker.",
+				"Looks up Norwegian stop places by name and returns NSR ids. " +
+				"Call this FIRST — planTrip takes ids, not place names. " +
+				"Returns stop places only, not addresses or points of interest.",
 			inputSchema: z.object({
 				query: z
 					.string()
 					.min(1)
-					.describe('Stedsnavn å søke etter, f.eks. "Oslo S" eller "Bergen".'),
+					.describe('Place name to search for, e.g. "Oslo S" or "Bergen".'),
 				limit: z
 					.number()
 					.int()
 					.min(1)
 					.max(10)
 					.optional()
-					.describe("Maks antall treff. Standard 5."),
+					.describe("Maximum number of matches. Defaults to 5."),
 			}),
 			execute: async ({ query, limit }) => {
 				return searchPlaces(query, { limit });
@@ -33,29 +33,29 @@ export const agent = new ToolLoopAgent({
 		}),
 		planTrip: tool({
 			description:
-				"Planlegger en reise mellom to holdeplasser i Norge og returnerer " +
-				"avgangstider, bytter, perronger og eventuelle avvik. " +
-				"from og to MÅ være NSR-id-er fra searchPlaces — kall den først. " +
-				'Et stedsnavn som "Oslo S" gir tomt resultat uten feilmelding. ' +
-				"Søket dekker alle transportmidler, så raskeste rute kan være med fly.",
+				"Plans a journey between two Norwegian stop places and returns " +
+				"departure times, transfers, platforms and any service deviations. " +
+				"from and to MUST be NSR ids from searchPlaces — call it first. " +
+				'A place name such as "Oslo S" returns an empty result with no error. ' +
+				"The search covers every transport mode, so the fastest route may be a flight.",
 			inputSchema: z.object({
 				from: z
 					.string()
 					.min(1)
 					.describe(
-						'Sted å dra fra. Må være NSR-id-er fra searchPlaces, f.eks. "Oslo S" eller "Bergen" vil ikke returnere resultater',
+						'Origin. Must be an NSR id from search_places — a place name such as "Oslo S" returns no results.',
 					),
 				to: z
 					.string()
 					.min(1)
 					.describe(
-						'Sted å dra til. Må være NSR-id-er fra searchPlaces, f.eks. "Oslo S" eller "Bergen" vil ikke returnere resultater',
+						'Destination. Must be an NSR id from search_places — a place name such as "Bergen" returns no results.',
 					),
 				dateTime: z
 					.string()
 					.optional()
 					.describe(
-						"Ønsket avreisetidspunkt som ISO 8601, f.eks. 2026-12-09T08:00:00+01:00. Utelates for «nå».",
+						"Preferred departure time as ISO 8601, e.g. 2026-12-09T08:00:00+01:00. Omit for now.",
 					),
 				numTripPatterns: z
 					.number()
@@ -63,7 +63,7 @@ export const agent = new ToolLoopAgent({
 					.min(1)
 					.max(5)
 					.optional()
-					.describe("Antall reisealternativer å returnere. Standard 3."),
+					.describe("Number of journey alternatives to return. Defaults to 3."),
 			}),
 			execute: async ({ from, to, dateTime, numTripPatterns }) => {
 				return await planTrip({

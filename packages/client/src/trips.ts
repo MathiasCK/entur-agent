@@ -128,11 +128,11 @@ export const planTrip = async (params: {
 			lineName: l.line?.name ?? undefined,
 			operator: l.authority?.name,
 			from: {
-				name: l.fromPlace.name ?? "Ukjent",
+				name: l.fromPlace.name ?? "Unknown",
 				platform: l.fromPlace.quay?.publicCode || undefined,
 			},
 			to: {
-				name: l.toPlace.name ?? "Ukjent",
+				name: l.toPlace.name ?? "Unknown",
 				platform: l.toPlace.quay?.publicCode || undefined,
 			},
 			aimedStartTime: l.aimedStartTime,
