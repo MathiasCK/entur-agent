@@ -1,3 +1,4 @@
+import type { AsyncReturnType } from "@mckio/utils";
 import z from "zod";
 import { enturFetch } from "./http";
 
@@ -46,21 +47,10 @@ const responseSchema = z.object({
 	features: z.array(featureSchema),
 });
 
-export type EnturPlace = {
-	id: string;
-	name: string;
-	label: string;
-	layer: string;
-	locality?: string;
-	county?: string;
-	coordinates: { lat: number; lon: number };
-	transportModes: string[];
-};
-
 export const searchPlaces = async (
 	query: string,
 	options?: { limit?: number; layers?: string[] },
-): Promise<EnturPlace[]> => {
+) => {
 	const res = await enturFetch("/geocoder/v3/autocomplete", responseSchema, {
 		searchParams: {
 			q: query,
@@ -83,3 +73,5 @@ export const searchPlaces = async (
 		transportModes: p.properties.transportModes?.map((m) => m.mode) ?? [],
 	}));
 };
+
+export type EnturPlace = AsyncReturnType<typeof searchPlaces>[number];

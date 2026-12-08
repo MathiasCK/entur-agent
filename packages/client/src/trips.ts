@@ -1,3 +1,4 @@
+import type { AsyncReturnType } from "@mckio/utils";
 import z from "zod";
 import { graphql } from "./gql";
 import { enturGraphql } from "./http";
@@ -84,33 +85,6 @@ const tripsSchema = z.object({
 	trip: z.object({ tripPatterns: z.array(tripPatternSchema) }),
 });
 
-export type TripPattern = {
-	startTime: string;
-	endTime: string;
-	durationSeconds: number;
-	walkDistanceMeters: number;
-	legs: {
-		mode: string;
-		line?: string;
-		lineName?: string;
-		operator?: string;
-		from: { name: string; platform?: string };
-		to: { name: string; platform?: string };
-		aimedStartTime: string;
-		expectedStartTime: string;
-		expectedEndTime: string;
-		realtime: boolean;
-		delayMinutes: number;
-		distanceMeters: number;
-		situations: {
-			id: string;
-			severity?: string;
-			summary: string;
-			description: string;
-		}[];
-	}[];
-};
-
 const pickText = (
 	texts: { value: string; language: string | null }[],
 ): string => {
@@ -130,7 +104,7 @@ export const planTrip = async (params: {
 	to: string;
 	dateTime?: Date;
 	numTripPatterns?: number;
-}): Promise<TripPattern[]> => {
+}) => {
 	const { to, from, dateTime, numTripPatterns } = params;
 
 	const res = await enturGraphql(
@@ -176,3 +150,5 @@ export const planTrip = async (params: {
 		})),
 	}));
 };
+
+export type TripPattern = AsyncReturnType<typeof planTrip>[number];
